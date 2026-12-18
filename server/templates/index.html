@@ -25,7 +25,10 @@
   <div class="topbar">
     <div class="wrap">
       <span>Free delivery in the city on orders over $300</span>
-      <span class="hide-mobile">Mon to Sat, 8:00 to 18:00 · Hotline 555-0142</span>
+      <div class="topbar-right">
+        <span class="hide-mobile">Mon to Sat, 8:00 to 18:00 · Hotline 555-0142</span>
+        <span class="social-row topbar-social" data-social></span>
+      </div>
     </div>
   </div>
 
@@ -33,6 +36,10 @@
   <!-- ===================== HEADER (sticky) ===================== -->
   <header class="site-header">
     <div class="wrap header-bar">
+      <button class="menu-btn" id="menu-open" aria-label="Open menu" aria-controls="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+
       <a class="logo" href="/" aria-label="Nova home"><img class="logo-mark" src="/assets/images/logo.svg" width="30" height="30" alt="">Nova</a>
 
       <form class="search" id="search-form" role="search" action="/search">
@@ -52,12 +59,26 @@
   </header>
 
 
-  <!-- ===================== CATEGORY NAV ===================== -->
-  <nav class="cat-nav" aria-label="Categories">
+  <!-- ===================== MAIN MENU =====================
+       Phones: the three tabs only; the rest is in the ☰ menu below. -->
+  <nav class="cat-nav" aria-label="Main menu">
     <div class="wrap">
       <a href="/" data-nav="laptop">Laptops</a>
       <a href="/desktops" data-nav="desktop">Desktops</a>
       <a href="/deals" data-nav="deals">Deals</a>
+
+      <div class="nav-drop" id="brands-drop">
+        <button class="nav-drop-btn" id="brands-btn" aria-expanded="false" aria-controls="brands-panel">
+          Brands
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-panel" id="brands-panel" hidden></div>
+      </div>
+
+      <a class="nav-call" href="tel:5550142">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3c1.1.4 2.3.6 3.6.6a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z" fill="currentColor"/></svg>
+        555-0142
+      </a>
     </div>
   </nav>
 
@@ -75,6 +96,10 @@
       <div>
         <h3>Nova</h3>
         <p>Laptops, desktops and accessories with official warranty.</p>
+        <div class="footer-social" data-social-wrap hidden>
+          <h3>Follow us</h3>
+          <div class="social-row" data-social></div>
+        </div>
       </div>
       <div>
         <h3>Shop</h3>
@@ -89,10 +114,10 @@
         <p>Returns</p>
         <p><a href="/admin">Store admin</a></p>
       </div>
-      <div>
+      <div id="contact">
         <h3>Contact</h3>
-        <p>Hotline 555-0142</p>
-        <p>hello@nova.example</p>
+        <p><a href="tel:5550142">Hotline 555-0142</a></p>
+        <p><a href="mailto:hello@nova.example">hello@nova.example</a></p>
         <p>Mon to Sat, 8:00 to 18:00</p>
       </div>
     </div>
@@ -100,8 +125,40 @@
   </footer>
 
 
-  <!-- ===================== CART DRAWER ===================== -->
+  <!-- ===================== PHONE MENU (opened by ☰) ===================== -->
   <div class="shade" id="shade"></div>
+
+  <aside class="menu-drawer" id="menu" aria-label="Menu" aria-hidden="true" inert>
+    <div class="menu-head">
+      <a class="logo" href="/"><img class="logo-mark" src="/assets/images/logo.svg" width="28" height="28" alt="">Nova</a>
+      <button class="icon-btn" id="menu-close" aria-label="Close menu">×</button>
+    </div>
+
+    <div class="menu-body">
+      <nav class="menu-links" aria-label="Shop">
+        <a href="/" data-nav="laptop">Laptops</a>
+        <a href="/desktops" data-nav="desktop">Desktops</a>
+        <a href="/deals" data-nav="deals">Deals</a>
+      </nav>
+
+      <div id="menu-brands"></div>
+
+      <div class="menu-section">
+        <h3>Contact</h3>
+        <p><a href="tel:5550142">Hotline 555-0142</a></p>
+        <p><a href="mailto:hello@nova.example">hello@nova.example</a></p>
+        <p>Mon to Sat, 8:00 to 18:00</p>
+      </div>
+
+      <div class="menu-section" data-social-wrap hidden>
+        <h3>Follow us</h3>
+        <div class="social-row" data-social></div>
+      </div>
+    </div>
+  </aside>
+
+
+  <!-- ===================== CART DRAWER ===================== -->
 
   <aside class="cart" id="cart" aria-label="Cart" aria-hidden="true">
     <div class="cart-head">

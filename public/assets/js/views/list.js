@@ -102,11 +102,18 @@ function sortOptions(selected) {
 
 /* ---- The view ---- */
 
+/** Brand from ?brand= (any letter case), or "All" */
+function brandFromQuery(cat, query) {
+  const wanted = (query?.get("brand") || "").toLowerCase();
+  return brandsFor(categoryProducts(cat)).find((b) => b.toLowerCase() === wanted) || "All";
+}
+
 function listView(cat) {
-  return () => {
+  return (params, query) => {
     const info = CATEGORY_INFO[cat];
     const state = LIST_STATE[cat];
     currentList = cat;
+    state.brand = brandFromQuery(cat, query); // the URL says which brand: /?brand=Dell
 
     $("app").innerHTML = `
       <section class="hero">
@@ -143,6 +150,10 @@ function listView(cat) {
 
 function setBrand(brand) {
   LIST_STATE[currentList].brand = brand;
+  // Keep the URL in step, so Back and shared links keep the brand
+  const path = CATEGORY_INFO[currentList].path;
+  history.replaceState(history.state, "", brand === "All" ? path : `${path}?brand=${encodeURIComponent(brand)}`);
+  ROUTER.currentUrl = location.pathname + location.search;
   renderChips();
   renderList();
 }

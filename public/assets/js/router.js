@@ -102,7 +102,9 @@ async function navigate(url, { replace = false, keepScroll = false, force = fals
   await renderRoute();
 
   if (!keepScroll) {
-    scrollTo(0, 0);
+    const target = hashTarget(url);
+    if (target) target.scrollIntoView();
+    else scrollTo(0, 0);
     // move keyboard / screen reader focus to the new content
     const heading = document.querySelector("main h1");
     if (heading) {
@@ -111,6 +113,13 @@ async function navigate(url, { replace = false, keepScroll = false, force = fals
     }
   }
   return true;
+}
+
+/** The element a URL's #hash points at, if it is on the page */
+function hashTarget(url) {
+  const hash = new URL(url, location.href).hash;
+  if (!/^#[\w-]+$/.test(hash)) return null;
+  return document.getElementById(hash.slice(1));
 }
 
 /** Should this link be handled here, without a page load? */
@@ -152,5 +161,6 @@ function startRouter(options = {}) {
 
   renderRoute().then(() => {
     if (history.state?.scroll) scrollTo(0, history.state.scroll);
+    else hashTarget(location.href)?.scrollIntoView(); // e.g. /?brand=Dell#shop
   });
 }

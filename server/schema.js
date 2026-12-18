@@ -47,4 +47,10 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id     INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   expires_at  BIGINT  NOT NULL  -- milliseconds since 1970
 );
+-- Shop settings edited in admin (social media links …), one row per setting
+CREATE TABLE IF NOT EXISTS settings (
+  key         TEXT        PRIMARY KEY,
+  value       TEXT        NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 `;

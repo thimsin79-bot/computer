@@ -462,6 +462,26 @@ a.stat:hover { border-color: var(--ink); }
   max-width: 420px;
 }
 
+/* Settings */
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px 20px;
+  margin-top: 8px;
+}
+.social-field > span { display: inline-flex; align-items: center; gap: 8px; }
+.social-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--deep);
+  color: #fff;
+}
+.settings-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.panel .settings-actions .btn { margin: 0; }
+
 /* Users */
 .users-panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: start; }
 .users-table td { vertical-align: middle; }

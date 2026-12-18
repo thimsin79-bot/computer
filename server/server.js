@@ -16,11 +16,13 @@
      /admin/products/new        add (?from=CODE to copy)
      /admin/products/CODE/edit  edit
      /admin/users               admin accounts
+     /admin/settings            social media links
      /admin/backup /admin/account /admin/login
    API
      /api/products     products   (routes/products.js)
      /api/auth         admin login (routes/auth.js)
      /api/users        admin accounts (routes/users.js)
+     /api/settings     social links (routes/settings.js)
    ========================================================== */
 
 const express = require("express");
@@ -28,6 +30,7 @@ const compression = require("compression");
 
 const config = require("./config");
 const products = require("./models/products");
+const settings = require("./models/settings");
 const { ensureReady } = require("./setup");
 const { loadUser } = require("./middleware/auth");
 const { serveBundle, sendShell, buildAll } = require("./render");
@@ -91,16 +94,17 @@ app.use(loadUser);
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/products", require("./routes/products"));
 app.use("/api/users", require("./routes/users"));
+app.use("/api/settings", require("./routes/settings"));
 app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API route" }));
 
 /* ---- Store: one page shell for every store URL ---- */
 const SITE = "Nova";
 
-/** Store shell with the product list built in */
-const store = async (res, status, title, description) => sendShell(res, {
-  app: "store", status, title, description,
-  data: { products: await products.list() },
-});
+/** Store shell with the product list and social links built in */
+const store = async (res, status, title, description) => {
+  const [list, social] = await Promise.all([products.list(), settings.getSocial()]);
+  sendShell(res, { app: "store", status, title, description, data: { products: list, social } });
+};
 
 app.get("/", (req, res) => store(res, 200, `Laptops · ${SITE}`,
   "Laptops from Acer, ASUS, Dell, HP, Lenovo, AOC and MSI with official warranty."));

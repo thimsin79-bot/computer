@@ -63,11 +63,17 @@ $("search-form").addEventListener("submit", (e) => {
 /* ---- Cart drawer ---- */
 $("cart-open").addEventListener("click", () => openCart(true));
 $("cart-close").addEventListener("click", () => openCart(false));
-$("shade").addEventListener("click", () => openCart(false));
+$("shade").addEventListener("click", () => {
+  openCart(false);
+  openMenu(false);
+});
 $("checkout").addEventListener("click", checkout);
 
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") openCart(false);
+  if (e.key !== "Escape") return;
+  openCart(false);
+  openMenu(false);
+  openBrands(false);
 });
 
 
@@ -80,6 +86,7 @@ document.addEventListener("visibilitychange", async () => {
     return; // keep showing what we have
   }
   initCart();
+  renderBrandMenus();
   if (currentList) {
     renderChips();
     renderList();
@@ -98,5 +105,7 @@ document.addEventListener("visibilitychange", async () => {
     return;
   }
   initCart();
+  renderBrandMenus();
+  renderSocial(window.__NOVA__?.social);
   startRouter();
 })();

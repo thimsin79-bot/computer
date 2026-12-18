@@ -201,3 +201,35 @@ test("add, reset and delete admin users", async () => {
   assert.equal((await call("DELETE", `/api/users/abc`)).status, 404);
   assert.equal((await call("GET", "/api/users")).data.length, list.data.length);
 });
+
+/* ---- Settings: social links ---- */
+
+test("social links: public read, admin save, shown on the store page", async () => {
+  let r = await call("GET", "/api/settings");
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.data.social, {});
+
+  const saved = cookie;
+  cookie = "";
+  assert.equal((await call("PUT", "/api/settings", { social: { facebook: "https://facebook.com/nova" } })).status, 401);
+  cookie = saved || cookie;
+  if (!cookie) {
+    assert.equal((await call("POST", "/api/auth/login", { username: "boss", password: "new-pass-456" })).status, 200);
+  }
+
+  r = await call("PUT", "/api/settings", { social: { facebook: "javascript:alert(1)", x: "not a link at all" } });
+  assert.equal(r.status, 400);
+  assert.ok(r.data.errors.facebook && r.data.errors.x, "bad links are refused");
+
+  r = await call("PUT", "/api/settings", { social: { facebook: "facebook.com/nova", telegram: "https://t.me/nova", tiktok: "" } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.data.social, { facebook: "https://facebook.com/nova", telegram: "https://t.me/nova" });
+
+  const page = await (await fetch(BASE + "/")).text();
+  assert.ok(page.includes('"social":{"facebook":"https://facebook.com/nova","telegram":"https://t.me/nova"}'),
+    "store page has the links built in");
+
+  // Clearing a box removes the link
+  r = await call("PUT", "/api/settings", { social: { telegram: "https://t.me/nova" } });
+  assert.deepEqual(r.data.social, { telegram: "https://t.me/nova" });
+});

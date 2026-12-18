@@ -176,3 +176,33 @@ function specTable(p) {
       ${specRows(p).map(([k, v]) => `<tr><td>${k}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
     </table>`;
 }
+
+
+/* ---- Social media ----
+   Platforms in the order they are shown. Links come from the server
+   (admin → Settings); a platform without a link isn't shown. */
+const SOCIAL = [
+  { key: "facebook",  label: "Facebook",
+    icon: `<path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/>` },
+  { key: "instagram", label: "Instagram",
+    icon: `<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>` },
+  { key: "tiktok",    label: "TikTok",
+    icon: `<path fill="currentColor" d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v3.1a7 7 0 0 1-3.9-1.2v6.1a5.8 5.8 0 1 1-5.8-5.8l.6.1v3.2a2.7 2.7 0 1 0 2 2.6V3z"/>` },
+  { key: "youtube",   label: "YouTube",
+    icon: `<path fill="currentColor" fill-rule="evenodd" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8A27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15.1V8.9l5.3 3.1z"/>` },
+  { key: "telegram",  label: "Telegram",
+    icon: `<path fill="currentColor" d="M20.7 4.2 2.9 11.1c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.7 5.4c.2.6.4.8.8.8s.6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.2c.3-1.2-.5-1.8-1.4-1.4zM9.6 14.2l8-7.3c.4-.3-.1-.5-.6-.2l-9.6 6.1z"/>` },
+  { key: "x",         label: "X",
+    icon: `<path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.9 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.4 4.7H5.6z"/>` },
+];
+
+const socialIcon = (s, size = 20) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${s.icon}</svg>`;
+
+/** Icon links for the platforms that have a link. links: { facebook: "https://…", … } */
+function socialLinks(links = {}) {
+  return SOCIAL.filter((s) => links[s.key])
+    .map((s) => `<a class="social-link" href="${escapeHtml(links[s.key])}" target="_blank" rel="noopener"
+                   aria-label="Nova on ${s.label}" title="${s.label}">${socialIcon(s)}</a>`)
+    .join("");
+}
