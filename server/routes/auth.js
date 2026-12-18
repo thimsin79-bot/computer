@@ -8,6 +8,7 @@
 
 const express = require("express");
 const users = require("../models/users");
+const { usernameError, passwordError } = require("../validate");
 const { SESSION_DAYS } = require("../config");
 const { setSessionCookie, clearSessionCookie, requireAdmin } = require("../middleware/auth");
 
@@ -72,8 +73,7 @@ router.put("/password", requireAdmin, async (req, res) => {
   const errors = {};
 
   if (!(await users.verify(req.user.username, current))) errors.current = "That isn't your current password";
-  if (next.length < 8) errors.next = "Use at least 8 characters";
-  else if (next.length > 200) errors.next = "Keep it under 200 characters";
+  if (passwordError(next)) errors.next = passwordError(next);
   else if (next === current) errors.next = "Choose a different password";
   if (Object.keys(errors).length) return res.status(400).json({ error: "Check the form", errors });
 
@@ -89,8 +89,8 @@ router.put("/username", requireAdmin, async (req, res) => {
   const current = String(req.body?.current || "");
   const errors = {};
 
-  if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) {
-    errors.username = "Use 3–30 letters, digits, dots, dashes or underscores";
+  if (usernameError(username)) {
+    errors.username = usernameError(username);
   } else if (username === req.user.username) {
     errors.username = "That is already your username";
   }

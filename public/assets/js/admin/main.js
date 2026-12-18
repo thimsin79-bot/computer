@@ -10,6 +10,7 @@ route("/admin/products", requireLogin(productsView));
 route("/admin/products/new", requireLogin(productFormView));
 route("/admin/products/:code/edit", requireLogin(productFormView));
 route("/admin/backup", requireLogin(backupView));
+route("/admin/users", requireLogin(usersView));
 route("/admin/account", requireLogin(accountView));
 setNotFound(requireLogin(adminNotFoundView));
 

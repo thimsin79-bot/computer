@@ -48,6 +48,44 @@ async function setPassword(username, password) {
   }
 }
 
+/** Every admin, oldest first (no password hashes) */
+async function list() {
+  const rows = await query("SELECT id, username, created_at FROM users ORDER BY id");
+  return rows.map((u) => ({
+    id: u.id,
+    username: u.username,
+    createdAt: u.created_at instanceof Date ? u.created_at.toISOString() : String(u.created_at),
+  }));
+}
+
+/** Add an admin. Returns null if the username is taken. */
+async function create(username, password) {
+  if (await findByName(username)) return null;
+  const hash = await hashPassword(password);
+  try {
+    const [user] = await query(
+      "INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username", [username, hash]);
+    return user;
+  } catch (err) {
+    if (err.code === "23505") return null; // added by someone else at the same moment
+    throw err;
+  }
+}
+
+/** Set another admin's password and sign them out everywhere. False if no such admin. */
+async function setPasswordById(id, password) {
+  const hash = await hashPassword(password);
+  const rows = await query("UPDATE users SET password_hash = $1 WHERE id = $2 RETURNING id", [hash, id]);
+  await query("DELETE FROM sessions WHERE user_id = $1", [id]);
+  return rows.length > 0;
+}
+
+/** Delete an admin (their sessions go too). False if no such admin. */
+async function remove(id) {
+  const rows = await query("DELETE FROM users WHERE id = $1 RETURNING id", [id]);
+  return rows.length > 0;
+}
+
 /** Change a username. Returns false if the new name is taken by someone else. */
 async function rename(id, username) {
   const other = await findByName(username);
@@ -99,4 +137,4 @@ async function deleteExpiredSessions() {
   await query("DELETE FROM sessions WHERE expires_at < $1", [Date.now()]);
 }
 
-module.exports = { count, findByName, setPassword, rename, verify, createSession, getSessionUser, deleteSession, deleteExpiredSessions };
+module.exports = { count, list, findByName, create, setPassword, setPasswordById, rename, remove, verify, createSession, getSessionUser, deleteSession, deleteExpiredSessions };

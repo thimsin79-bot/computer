@@ -86,6 +86,7 @@ Notes:
 | `/admin/products/new` | Add (`?from=CODE` copies a product) | `product-form.js` |
 | `/admin/products/CODE/edit` | Edit or delete; warns before leaving with unsaved changes | `product-form.js` |
 | `/admin/backup` | Download / copy JSON, import, reset (with undo) | `backup.js` |
+| `/admin/users` | Add users (admin logins), give one a new password, delete one | `users.js` |
 | `/admin/account` | Change your username or password (a new password signs out other devices) | `account.js` |
 
 When you are logged in, the server builds your user and the product list into the
@@ -141,6 +142,10 @@ Everyone can read; changes need an admin login (session cookie).
 | GET | `/api/auth/me` | – | Who is logged in (401 if nobody) |
 | PUT | `/api/auth/password` | admin | `{ "current", "next" }` change your password |
 | PUT | `/api/auth/username` | admin | `{ "username", "current" }` change your username |
+| GET | `/api/users` | admin | List admin users (no passwords) |
+| POST | `/api/users` | admin | `{ "username", "password" }` add a user |
+| PUT | `/api/users/:id/password` | admin | `{ "password" }` new password for another user (signs them out) |
+| DELETE | `/api/users/:id` | admin | Delete another user (not yourself) |
 
 Invalid data gets **400** with `{ "error": "...", "errors": { "field": "message" } }`.
 
@@ -172,7 +177,8 @@ laptop-store/
 │   │   └── auth.js              Reads the session cookie, guards admin routes
 │   ├── routes/
 │   │   ├── products.js          /api/products
-│   │   └── auth.js              /api/auth (with login rate limit)
+│   │   ├── auth.js              /api/auth (with login rate limit)
+│   │   └── users.js             /api/users (add, reset, delete admin users)
 │   ├── templates/
 │   │   ├── index.html           Store page shell (filled in by render.js)
 │   │   └── admin.html           Admin page shell
@@ -205,7 +211,7 @@ laptop-store/
         │   ├── main.js          Store: registers views, wires buttons, starts
         │   └── admin/
         │       ├── core.js      Admin state, login guard, confirm dialog, form helpers
-        │       ├── views/       login, dashboard, products, product-form, backup, account, not-found
+        │       ├── views/       login, dashboard, products, product-form, backup, users, account, not-found
         │       └── main.js      Admin: registers views, starts
         └── images/
 ```

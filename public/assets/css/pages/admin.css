@@ -462,6 +462,33 @@ a.stat:hover { border-color: var(--ink); }
   max-width: 420px;
 }
 
+/* Users */
+.users-panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: start; }
+.users-table td { vertical-align: middle; }
+.pass-row { display: flex; gap: 6px; }
+.pass-row input { flex: 1; min-width: 0; }
+.panel .pass-row .btn { margin: 0; }
+
+.new-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--pink) 45%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--pink) 6%, var(--card));
+}
+.new-login[hidden] { display: none; }
+.new-login p { margin: 2px 0 8px; color: var(--mute); }
+.new-login dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.new-login dt { color: var(--mute); }
+.new-login dd { margin: 0; }
+.new-login code { font-size: 16px; user-select: all; overflow-wrap: anywhere; }
+.new-login-actions { display: flex; gap: 8px; }
+
 
 /* 8. Dialogs, buttons ------------------------------------ */
 .confirm-dialog { width: min(440px, 94vw); }

@@ -62,4 +62,20 @@ function validateProduct(input) {
   return { product, errors };
 }
 
-module.exports = { validateProduct };
+/* ---- Admin accounts ---- */
+
+const USERNAME_RULE = /^[A-Za-z0-9._-]{3,30}$/;
+
+/** Problem with a username, or "" if it's fine */
+function usernameError(username) {
+  return USERNAME_RULE.test(username) ? "" : "Use 3–30 letters, digits, dots, dashes or underscores";
+}
+
+/** Problem with a new password, or "" if it's fine */
+function passwordError(password) {
+  if (password.length < 8) return "Use at least 8 characters";
+  if (password.length > 200) return "Keep it under 200 characters";
+  return "";
+}
+
+module.exports = { validateProduct, usernameError, passwordError };

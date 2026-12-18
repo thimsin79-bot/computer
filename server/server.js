@@ -15,10 +15,12 @@
      /admin/products            product table
      /admin/products/new        add (?from=CODE to copy)
      /admin/products/CODE/edit  edit
+     /admin/users               admin accounts
      /admin/backup /admin/account /admin/login
    API
      /api/products     products   (routes/products.js)
      /api/auth         admin login (routes/auth.js)
+     /api/users        admin accounts (routes/users.js)
    ========================================================== */
 
 const express = require("express");
@@ -88,6 +90,7 @@ app.use(loadUser);
 /* ---- API ---- */
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/products", require("./routes/products"));
+app.use("/api/users", require("./routes/users"));
 app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API route" }));
 
 /* ---- Store: one page shell for every store URL ---- */

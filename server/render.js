@@ -38,7 +38,7 @@ const APPS = {
       "api.js", "utils.js", "templates.js", "ui.js", "router.js",
       "admin/core.js",
       "admin/views/login.js", "admin/views/dashboard.js", "admin/views/products.js",
-      "admin/views/product-form.js", "admin/views/backup.js", "admin/views/account.js",
+      "admin/views/product-form.js", "admin/views/backup.js", "admin/views/users.js", "admin/views/account.js",
       "admin/views/not-found.js",
       "admin/main.js",
     ],

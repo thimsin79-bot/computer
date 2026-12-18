@@ -148,3 +148,56 @@ test("logout ends the session", async () => {
   await call("POST", "/api/auth/logout");
   assert.equal((await call("POST", "/api/products", sample)).status, 401);
 });
+
+/* ---- Admin accounts ---- */
+
+test("add, reset and delete admin users", async () => {
+  // Needs a login
+  const saved = cookie;
+  cookie = "";
+  assert.equal((await call("GET", "/api/users")).status, 401);
+  cookie = saved;
+  if (!cookie) {
+    // Earlier tests renamed the admin to "boss" and logged out
+    const login = await call("POST", "/api/auth/login", { username: "boss", password: "new-pass-456" });
+    assert.equal(login.status, 200);
+  }
+
+  const list = await call("GET", "/api/users");
+  assert.equal(list.status, 200);
+  const me = list.data.find((u) => u.you);
+  assert.ok(me, "the logged-in admin is marked as you");
+  assert.ok(!("password_hash" in me) && !("passwordHash" in me), "no password hashes in the list");
+
+  // Validation
+  let r = await call("POST", "/api/users", { username: "x", password: "short" });
+  assert.equal(r.status, 400);
+  assert.ok(r.data.errors.username && r.data.errors.password);
+  r = await call("POST", "/api/users", { username: me.username.toUpperCase(), password: "long-enough-1" });
+  assert.equal(r.status, 400, "names are unique whatever the case");
+
+  // Add, then the new admin can log in
+  r = await call("POST", "/api/users", { username: "staff.one", password: "staff-pass-1" });
+  assert.equal(r.status, 201);
+  const id = r.data.user.id;
+  const res = await fetch(BASE + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "staff.one", password: "staff-pass-1" }) });
+  assert.equal(res.status, 200);
+  const staffCookie = res.headers.get("set-cookie").split(";")[0];
+
+  // New password: the old one stops working and their session ends
+  assert.equal((await call("PUT", `/api/users/${id}/password`, { password: "short" })).status, 400);
+  assert.equal((await call("PUT", `/api/users/${id}/password`, { password: "staff-pass-2" })).status, 200);
+  const me2 = await fetch(BASE + "/api/auth/me", { headers: { Cookie: staffCookie } });
+  assert.equal(me2.status, 401, "their old session was ended");
+
+  // Can't reset or delete yourself here
+  assert.equal((await call("PUT", `/api/users/${me.id}/password`, { password: "whatever-123" })).status, 400);
+  assert.equal((await call("DELETE", `/api/users/${me.id}`)).status, 400);
+
+  // Delete
+  assert.equal((await call("DELETE", `/api/users/${id}`)).status, 200);
+  assert.equal((await call("DELETE", `/api/users/${id}`)).status, 404);
+  assert.equal((await call("DELETE", `/api/users/abc`)).status, 404);
+  assert.equal((await call("GET", "/api/users")).data.length, list.data.length);
+});
