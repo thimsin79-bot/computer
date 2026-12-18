@@ -2,6 +2,7 @@
    Nova store — web server
    Start:  npm start      (or  npm run dev  to restart on changes)
    Open:   http://localhost:3000
+   Vercel: api/index.js loads this same app (see vercel.json)
 
    Store (one single page, views drawn in the browser)
      /                 laptops
@@ -20,35 +21,19 @@
      /api/auth         admin login (routes/auth.js)
    ========================================================== */
 
-const path = require("node:path");
-const crypto = require("node:crypto");
 const express = require("express");
 const compression = require("compression");
 
 const config = require("./config");
 const products = require("./models/products");
-const users = require("./models/users");
+const { ensureReady } = require("./setup");
 const { loadUser } = require("./middleware/auth");
 const { serveBundle, sendShell, buildAll } = require("./render");
-
-/* ---- First start: sample products + admin account ---- */
-const seeded = products.seedIfEmpty();
-if (seeded) console.log(`Added ${seeded} sample products to the database.`);
-
-if (users.count() === 0) {
-  const password = config.ADMIN_PASSWORD || crypto.randomBytes(9).toString("base64url");
-  users.setPassword(config.ADMIN_USER, password);
-  console.log("\nCreated admin account");
-  console.log(`  username: ${config.ADMIN_USER}`);
-  console.log(config.ADMIN_PASSWORD ? "  password: (from ADMIN_PASSWORD in .env)" : `  password: ${password}   <- save this now`);
-  console.log("  change it any time: npm run set-password -- admin NEW_PASSWORD\n");
-}
-users.deleteExpiredSessions();
-buildAll(); // build CSS/JS bundles now, so the first visitor doesn't wait
 
 /* ---- App ---- */
 const app = express();
 app.disable("x-powered-by");
+if (config.ON_VERCEL) app.set("trust proxy", true); // real visitor IP for the login limit
 app.use(compression()); // gzip every text response
 
 // Basic security headers
@@ -61,6 +46,16 @@ app.use((req, res, next) => {
   next();
 });
 
+/* ---- Files that need no database ---- */
+app.get("/assets/build/:file", serveBundle);
+app.get(["/index.html", "/admin.html"], (req, res) => res.redirect(301, req.path === "/admin.html" ? "/admin" : "/"));
+app.use(express.static(config.PUBLIC_DIR, { index: false, maxAge: "1h" }));
+
+/* ---- Everything below needs the database ---- */
+app.use(async (req, res, next) => {
+  await ensureReady(); // tables, sample products, first admin (once per server)
+  next();
+});
 app.use(express.json({ limit: "1mb" }));
 app.use(loadUser);
 
@@ -73,9 +68,9 @@ app.use("/api", (req, res) => res.status(404).json({ error: "Unknown API route" 
 const SITE = "Nova";
 
 /** Store shell with the product list built in */
-const store = (res, status, title, description) => sendShell(res, {
+const store = async (res, status, title, description) => sendShell(res, {
   app: "store", status, title, description,
-  data: { products: products.list() },
+  data: { products: await products.list() },
 });
 
 app.get("/", (req, res) => store(res, 200, `Laptops · ${SITE}`,
@@ -88,8 +83,8 @@ app.get("/deals", (req, res) => store(res, 200, `Deals · ${SITE}`, "Laptops and
 
 app.get("/search", (req, res) => store(res, 200, `Search · ${SITE}`, "Search laptops and desktops."));
 
-app.get("/product/:code", (req, res) => {
-  const p = products.getByCode(req.params.code);
+app.get("/product/:code", async (req, res) => {
+  const p = await products.getByCode(req.params.code);
   if (!p) return store(res, 404, `Product not found · ${SITE}`, "This product doesn't exist.");
   store(res, 200, `${p.brand} ${p.name} · ${SITE}`,
     `${p.brand} ${p.name}: ${p.cpu}, ${p.ram}, ${p.storage}, ${p.screen}. ${p.price}.`);
@@ -98,19 +93,14 @@ app.get("/product/:code", (req, res) => {
 /* ---- Admin: one page shell for every /admin URL ----
    A logged-in admin gets their user and the products built in, so views
    draw at once. Never cached: it holds private data. */
-app.get(/^\/admin(\/.*)?$/, (req, res) => {
+app.get(/^\/admin(\/.*)?$/, async (req, res) => {
   sendShell(res, {
     app: "admin",
     title: `Admin · ${SITE}`,
-    data: req.user ? { user: req.user, products: products.list() } : { user: null },
+    data: req.user ? { user: req.user, products: await products.list() } : { user: null },
     cache: "no-store",
   });
 });
-
-/* ---- Files ---- */
-app.get("/assets/build/:file", serveBundle);
-app.get(["/index.html", "/admin.html"], (req, res) => res.redirect(301, req.path === "/admin.html" ? "/admin" : "/"));
-app.use(express.static(config.PUBLIC_DIR, { index: false, maxAge: "1h" }));
 
 /* ---- Anything else: the store's "not found" view ---- */
 app.use((req, res) => store(res, 404, `Page not found · ${SITE}`, "Page not found."));
@@ -129,6 +119,12 @@ app.use((err, req, res, next) => {
 
 /* ---- Start ---- */
 if (require.main === module) {
+  buildAll(); // build CSS/JS bundles now, so the first visitor doesn't wait
+  ensureReady()
+    .then(async () => console.log(`Database: ${(await require("./db").kind()) === "pglite"
+      ? "local PGlite in " + config.PGLITE_DIR : "Postgres from DATABASE_URL"}`))
+    .catch((err) => { console.error("Database setup failed:", err.message); process.exit(1); });
+
   app.listen(config.PORT, () => {
     console.log(`Nova store running at http://localhost:${config.PORT}`);
     console.log(`Admin:                http://localhost:${config.PORT}/admin`);

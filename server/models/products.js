@@ -2,11 +2,12 @@
    Products model — every SQL query for the products table
    ========================================================== */
 
-const { db, transaction } = require("../db");
+const { query, transaction } = require("../db");
 const seed = require("../data/seed-products.json");
 
 const COLUMNS = ["code", "category", "brand", "name", "form", "cpu", "ram", "storage",
                  "screen", "gpu", "os", "weight", "warranty", "price", "was"];
+const COLS = COLUMNS.join(", ");
 
 /** Database row → product object (no id, no empty fields) */
 function toProduct(row) {
@@ -15,94 +16,104 @@ function toProduct(row) {
   for (const col of COLUMNS) {
     if (row[col] != null) p[col] = row[col];
   }
-  p.updatedAt = row.updated_at;
+  const updated = row.updated_at;
+  p.updatedAt = updated instanceof Date ? updated.toISOString() : String(updated);
   return p;
 }
 
-/** Product object → named parameters for SQL (missing fields become NULL) */
-function toParams(p) {
-  const params = {};
-  for (const col of COLUMNS) params[col] = p[col] ?? null;
-  return params;
-}
+/** Product → values in COLUMNS order (missing fields become NULL) */
+const valuesOf = (p) => COLUMNS.map((c) => p[c] ?? null);
+
+/** "$1, $2, …" starting at a given number */
+const placeholders = (count, start = 1) =>
+  Array.from({ length: count }, (_, i) => "$" + (start + i)).join(", ");
+
+/** Text for ILIKE, with its own wildcards switched off */
+const likeText = (text) => "%" + text.replace(/[\\%_]/g, "\\$&") + "%";
 
 /* ---- Read ---- */
 
 /** List products. Filters are optional: { category, brand, q } */
-function list({ category, brand, q } = {}) {
+async function list({ category, brand, q } = {}) {
   const where = [];
-  const params = {};
+  const params = [];
+  const add = (sql, value) => {
+    params.push(value);
+    where.push(sql.replaceAll("?", "$" + params.length));
+  };
 
-  if (category) { where.push("category = :category"); params.category = category; }
-  if (brand)    { where.push("brand = :brand COLLATE NOCASE"); params.brand = brand; }
-  if (q) {
-    where.push(`(name LIKE :q OR brand LIKE :q OR code LIKE :q OR cpu LIKE :q
-                 OR ram LIKE :q OR gpu LIKE :q OR screen LIKE :q)`);
-    params.q = `%${q}%`;
-  }
+  if (category) add("category = ?", category);
+  if (brand) add("lower(brand) = lower(?)", brand);
+  if (q) add(`(name ILIKE ? OR brand ILIKE ? OR code ILIKE ? OR cpu ILIKE ?
+               OR ram ILIKE ? OR gpu ILIKE ? OR screen ILIKE ?)`, likeText(q));
 
-  const sql = `SELECT * FROM products
-               ${where.length ? "WHERE " + where.join(" AND ") : ""}
-               ORDER BY sort_order, id`;
-  return db.prepare(sql).all(params).map(toProduct);
+  const rows = await query(
+    `SELECT * FROM products ${where.length ? "WHERE " + where.join(" AND ") : ""}
+     ORDER BY sort_order, id`,
+    params);
+  return rows.map(toProduct);
 }
 
-function getByCode(code) {
-  return toProduct(db.prepare("SELECT * FROM products WHERE code = :code").get({ code }));
+async function getByCode(code) {
+  const rows = await query("SELECT * FROM products WHERE lower(code) = lower($1)", [code]);
+  return toProduct(rows[0]);
 }
 
-function exists(code) {
-  return Boolean(db.prepare("SELECT 1 FROM products WHERE code = :code").get({ code }));
+async function exists(code) {
+  const rows = await query("SELECT 1 FROM products WHERE lower(code) = lower($1)", [code]);
+  return rows.length > 0;
 }
 
-function count() {
-  return db.prepare("SELECT COUNT(*) AS n FROM products").get().n;
+async function count() {
+  const rows = await query("SELECT COUNT(*)::int AS n FROM products");
+  return rows[0].n;
 }
 
 /* ---- Create ---- */
 
 /** Insert a product. New products go to the top of the list. */
-function create(p) {
-  const first = db.prepare("SELECT COALESCE(MIN(sort_order), 0) AS n FROM products").get().n;
-  db.prepare(`
-    INSERT INTO products (${COLUMNS.join(", ")}, sort_order)
-    VALUES (${COLUMNS.map((c) => ":" + c).join(", ")}, :sort_order)
-  `).run({ ...toParams(p), sort_order: first - 1 });
-  return getByCode(p.code);
+async function create(p) {
+  const rows = await query(`
+    INSERT INTO products (${COLS}, sort_order)
+    VALUES (${placeholders(COLUMNS.length)},
+            (SELECT COALESCE(MIN(sort_order), 0) - 1 FROM products))
+    RETURNING *`, valuesOf(p));
+  return toProduct(rows[0]);
 }
 
 /* ---- Update ---- */
 
 /** Replace a product's fields. The code itself may change. */
-function update(code, p) {
-  const result = db.prepare(`
-    UPDATE products
-    SET ${COLUMNS.map((c) => `${c} = :${c}`).join(", ")}, updated_at = datetime('now')
-    WHERE code = :old_code
-  `).run({ ...toParams(p), old_code: code });
-  return result.changes ? getByCode(p.code) : null;
+async function update(code, p) {
+  const sets = COLUMNS.map((c, i) => `${c} = $${i + 1}`).join(", ");
+  const rows = await query(`
+    UPDATE products SET ${sets}, updated_at = now()
+    WHERE lower(code) = lower($${COLUMNS.length + 1})
+    RETURNING *`, [...valuesOf(p), code]);
+  return toProduct(rows[0]);
 }
 
 /* ---- Delete ---- */
 
-function remove(code) {
-  const product = getByCode(code);
-  if (!product) return null;
-  db.prepare("DELETE FROM products WHERE code = :code").run({ code });
-  return product;
+/** Delete a product; returns it (for undo), or null if it wasn't there */
+async function remove(code) {
+  const rows = await query("DELETE FROM products WHERE lower(code) = lower($1) RETURNING *", [code]);
+  return toProduct(rows[0]);
 }
 
 /* ---- Bulk ---- */
 
 /** Delete everything and insert this list, in order (all or nothing) */
-function replaceAll(products) {
-  return transaction(() => {
-    db.exec("DELETE FROM products");
-    const insert = db.prepare(`
-      INSERT INTO products (${COLUMNS.join(", ")}, sort_order)
-      VALUES (${COLUMNS.map((c) => ":" + c).join(", ")}, :sort_order)
-    `);
-    products.forEach((p, i) => insert.run({ ...toParams(p), sort_order: i }));
+async function replaceAll(products) {
+  return transaction(async (tx) => {
+    await tx.query("DELETE FROM products");
+    if (!products.length) return 0;
+
+    // One INSERT with a row per product: one round trip to the database
+    const per = COLUMNS.length + 1;
+    const rows = products.map((_, i) => `(${placeholders(per, i * per + 1)})`).join(",\n");
+    const params = products.flatMap((p, i) => [...valuesOf(p), i]);
+    await tx.query(`INSERT INTO products (${COLS}, sort_order) VALUES ${rows}`, params);
     return products.length;
   });
 }
@@ -113,9 +124,8 @@ function resetToSeed() {
 }
 
 /** Fill an empty database with the sample catalogue */
-function seedIfEmpty() {
-  if (count() === 0) return resetToSeed();
-  return 0;
+async function seedIfEmpty() {
+  return (await count()) === 0 ? resetToSeed() : 0;
 }
 
 module.exports = { list, getByCode, exists, count, create, update, remove, replaceAll, resetToSeed, seedIfEmpty };

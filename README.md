@@ -1,24 +1,25 @@
 # Nova laptop store
 
-A computer shop website with a **Node.js + SQLite** backend.
+A computer shop website with a **Node.js + Postgres** backend, ready to deploy on **Vercel** with a **Neon** database.
 The store is a **single-page app**: one page whose views (laptops, desktops,
 deals, search, each product) change instantly without reloading.
 The admin is a second single-page app at `/admin`, behind a login.
 
 ## Run it
 
-Needs **Node.js 22.13 or newer** (SQLite is built in, nothing else to install).
+Needs **Node.js 22.13 or newer**. No database to install: without a `DATABASE_URL`,
+it runs a built-in Postgres (PGlite) saved in `data/pglite`.
 
 ```bash
 git clone <this repository> laptop-store
 cd laptop-store
-npm install        # once: installs Express and compression
+npm install        # once
 npm start          # http://localhost:3000
 ```
 
 On the first start the server:
 
-1. creates the database file `data/nova.db`,
+1. creates the tables (in `data/pglite`, or in Postgres if `DATABASE_URL` is set),
 2. fills it with 49 sample products,
 3. creates an admin account and **prints the password in the terminal**. Save it.
 
@@ -32,7 +33,35 @@ Other commands:
 | `npm test` | Run the tests (uses a throwaway database, never your real one) |
 
 Settings go in a `.env` file. Copy `.env.example` to `.env` and edit it
-(port, database path, first admin username and password).
+(port, `DATABASE_URL`, first admin username and password).
+To use your Neon database locally too, put its connection string in `DATABASE_URL`.
+
+## Deploy to Vercel (with Neon Postgres)
+
+Vercel runs the server as short-lived functions with no lasting disk, so the
+data lives in Neon. One-time setup:
+
+1. **Import the project.** On vercel.com: *Add New → Project*, pick this GitHub
+   repository. Leave the build settings as they are (`vercel.json` sets them). Deploy.
+   The first deploy shows an error page until the database is added; that is expected.
+2. **Add the database.** In the project: *Storage → Create Database → Neon*
+   (free plan), and connect it to the project. This sets `DATABASE_URL`.
+3. **Set the admin login.** *Settings → Environment Variables*: add
+   `ADMIN_PASSWORD` (at least 8 characters) and, if you like, `ADMIN_USER`.
+4. **Redeploy.** *Deployments → … → Redeploy*. The first visit creates the tables,
+   adds the 49 sample products and the admin account.
+5. Open `https://<your-project>.vercel.app/admin` and log in.
+
+After that, every `git push` to `main` deploys automatically.
+
+Notes:
+
+- `ADMIN_PASSWORD` is only used to create the first admin. Change the password
+  later on `/admin/account`.
+- To run `npm run set-password` or `npm run reset-db` against Neon, put its
+  connection string in `DATABASE_URL` in your local `.env` first.
+- The login rate limit is kept in memory, so on Vercel each server instance
+  counts separately.
 
 ## Pages
 
@@ -61,7 +90,7 @@ When you are logged in, the server builds your user and the product list into th
 admin page, so views draw at once. Logged out, it sends only `{ "user": null }`.
 The admin page is never cached.
 
-Every store URL gets the same page shell, `public/index.html`. The router
+Every store URL gets the same page shell, `server/templates/index.html`. The router
 (`router.js`) draws the right view, catches link clicks so pages change without
 reloading, and keeps the Back button and scroll position working.
 
@@ -121,14 +150,18 @@ laptop-store/
 ├── .env.example                 Settings template (copy to .env)
 ├── test/
 │   └── api.test.js              Tests for pages, API, login (npm test)
-├── data/                        Database file (created on first start, not in git)
+├── vercel.json                  Vercel: send every request to api/index.js
+├── api/
+│   └── index.js                 Vercel entry (loads server/server.js)
+├── data/                        Local database, data/pglite (created on first start, not in git)
 │
-├── server/                      Backend (Node + Express + SQLite)
+├── server/                      Backend (Node + Express + Postgres)
 │   ├── server.js                Starts the app: pages, API, first-run setup
 │   ├── render.js                Builds the CSS/JS bundles and the page shell
 │   ├── config.js                Settings from .env
-│   ├── db.js                    Opens the database, creates tables
-│   ├── schema.sql               Tables: products, users, sessions
+│   ├── db.js                    Connects to Neon (DATABASE_URL) or local PGlite
+│   ├── schema.js                Tables: products, users, sessions
+│   ├── setup.js                 First run: tables, sample products, first admin
 │   ├── validate.js              Checks product data
 │   ├── models/
 │   │   ├── products.js          All product SQL
@@ -138,6 +171,9 @@ laptop-store/
 │   ├── routes/
 │   │   ├── products.js          /api/products
 │   │   └── auth.js              /api/auth (with login rate limit)
+│   ├── templates/
+│   │   ├── index.html           Store page shell (filled in by render.js)
+│   │   └── admin.html           Admin page shell
 │   ├── scripts/
 │   │   ├── set-password.js
 │   │   └── reset-db.js
@@ -145,8 +181,6 @@ laptop-store/
 │       └── seed-products.json   Sample catalogue
 │
 └── public/                      Frontend (served as-is)
-    ├── index.html               Store page shell (filled in by server/render.js)
-    ├── admin.html               Admin page shell
     └── assets/
         ├── css/
         │   ├── main.css         Imports base/, layout/, components/, responsive.css
@@ -182,10 +216,10 @@ Add a new script there or it will not load. Shared: `api → utils → templates
 ## Security notes
 
 - Passwords are hashed with scrypt; the database never stores them in plain text.
-- The login cookie is `HttpOnly` and `SameSite=Strict`; it is marked `Secure` when `NODE_ENV=production`.
+- The login cookie is `HttpOnly` and `SameSite=Strict`; it is marked `Secure` when `NODE_ENV=production` and always on Vercel.
 - Five wrong passwords from one IP blocks login for 15 minutes.
 - Every product is checked on the server, whatever the browser sends.
-- In production, run behind HTTPS (for example a reverse proxy such as Nginx or Caddy).
+- Vercel serves the site over HTTPS. Elsewhere, run behind HTTPS (for example Nginx or Caddy).
 
 ## Common tasks
 
@@ -194,7 +228,7 @@ Add a new script there or it will not load. Shared: `api → utils → templates
 | Add, edit or delete products | `/admin` |
 | Change the sample catalogue | `server/data/seed-products.json`, then `npm run reset-db` |
 | Add a brand colour | `BRAND_COLORS` in `public/assets/js/api.js` |
-| Add a database column | `server/schema.sql`, `COLUMNS` in `server/models/products.js`, `server/validate.js`, the admin form |
+| Add a database column | `server/schema.js` (add an `ALTER TABLE … ADD COLUMN IF NOT EXISTS`), `COLUMNS` in `server/models/products.js`, `server/validate.js`, the admin form |
 | Change colours or fonts | `public/assets/css/base/variables.css` |
-| Add a menu link | `.cat-nav` in `public/index.html` |
+| Add a menu link | `.cat-nav` in `server/templates/index.html` |
 | Add a new view | A file in `public/assets/js/views/`, add it to `JS_FILES` in `server/render.js`, `route(...)` in `main.js`, and a page route in `server/server.js` |

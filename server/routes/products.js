@@ -24,17 +24,17 @@ const notFound = (res) => res.status(404).json({ error: "Product not found" });
 
 /* ---- Public ---- */
 
-router.get("/", (req, res) => {
+router.get("/", async (req, res) => {
   const { category, brand, q } = req.query;
-  res.json(products.list({
+  res.json(await products.list({
     category: typeof category === "string" ? category : undefined,
     brand: typeof brand === "string" ? brand : undefined,
     q: typeof q === "string" ? q.trim() : undefined,
   }));
 });
 
-router.get("/:code", (req, res) => {
-  const product = products.getByCode(req.params.code);
+router.get("/:code", async (req, res) => {
+  const product = await products.getByCode(req.params.code);
   if (!product) return notFound(res);
   res.json(product);
 });
@@ -42,7 +42,7 @@ router.get("/:code", (req, res) => {
 /* ---- Admin ---- */
 
 // Bulk routes come before "/:code" routes that use the same method
-router.post("/import", requireAdmin, (req, res) => {
+router.post("/import", requireAdmin, async (req, res) => {
   const list = req.body?.products;
   if (!Array.isArray(list) || !list.length) {
     return res.status(400).json({ error: "Send { products: [...] } with at least one product" });
@@ -61,35 +61,35 @@ router.post("/import", requireAdmin, (req, res) => {
     clean.push(product);
   }
 
-  res.json({ count: products.replaceAll(clean) });
+  res.json({ count: await products.replaceAll(clean) });
 });
 
-router.post("/reset", requireAdmin, (req, res) => {
-  res.json({ count: products.resetToSeed() });
+router.post("/reset", requireAdmin, async (req, res) => {
+  res.json({ count: await products.resetToSeed() });
 });
 
-router.post("/", requireAdmin, (req, res) => {
+router.post("/", requireAdmin, async (req, res) => {
   const { product, errors } = validateProduct(req.body);
-  if (product.code && products.exists(product.code)) errors.code = "Another product uses this code";
+  if (product.code && (await products.exists(product.code))) errors.code = "Another product uses this code";
   if (Object.keys(errors).length) return res.status(400).json({ error: "Check the form", errors });
 
-  res.status(201).json(products.create(product));
+  res.status(201).json(await products.create(product));
 });
 
-router.put("/:code", requireAdmin, (req, res) => {
+router.put("/:code", requireAdmin, async (req, res) => {
   const oldCode = req.params.code;
-  if (!products.exists(oldCode)) return notFound(res);
+  if (!(await products.exists(oldCode))) return notFound(res);
 
   const { product, errors } = validateProduct(req.body);
   const codeChanged = product.code && product.code.toLowerCase() !== oldCode.toLowerCase();
-  if (codeChanged && products.exists(product.code)) errors.code = "Another product uses this code";
+  if (codeChanged && (await products.exists(product.code))) errors.code = "Another product uses this code";
   if (Object.keys(errors).length) return res.status(400).json({ error: "Check the form", errors });
 
-  res.json(products.update(oldCode, product));
+  res.json(await products.update(oldCode, product));
 });
 
-router.delete("/:code", requireAdmin, (req, res) => {
-  const deleted = products.remove(req.params.code);
+router.delete("/:code", requireAdmin, async (req, res) => {
+  const deleted = await products.remove(req.params.code);
   if (!deleted) return notFound(res);
   res.json(deleted);
 });

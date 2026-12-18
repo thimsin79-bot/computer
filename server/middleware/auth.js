@@ -32,9 +32,9 @@ function clearSessionCookie(res) {
 }
 
 /** Puts the logged-in user (or null) on req.user */
-function loadUser(req, res, next) {
+async function loadUser(req, res, next) {
   req.sessionToken = readCookie(req, COOKIE);
-  req.user = users.getSessionUser(req.sessionToken);
+  req.user = await users.getSessionUser(req.sessionToken);
   next();
 }
 

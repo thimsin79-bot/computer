@@ -2,7 +2,7 @@
   "name": "nova-laptop-store",
   "version": "1.0.0",
   "private": true,
-  "description": "Computer store with a Node + SQLite backend and an admin page",
+  "description": "Computer store with a Node + Postgres backend and an admin page, ready for Vercel",
   "main": "server/server.js",
   "scripts": {
     "start": "node --env-file-if-exists=.env server/server.js",
@@ -15,12 +15,16 @@
     "node": ">=22.13"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "compression": "^1.8.2",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
   },
   "keywords": [
     "express",
-    "sqlite",
+    "postgres",
+    "neon",
+    "vercel",
     "single-page-app",
     "e-commerce",
     "admin"

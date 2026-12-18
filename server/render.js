@@ -17,9 +17,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { PUBLIC_DIR, IS_PRODUCTION } = require("./config");
+const { PUBLIC_DIR, TEMPLATES_DIR, IS_PRODUCTION } = require("./config");
 
-/* The two apps. js: scripts in load order, from public/assets/js/ */
+/* The two apps. template: from server/templates/ (kept out of public/ so
+   nobody gets the unfilled page). js: scripts in load order, from public/assets/js/ */
 const APPS = {
   store: {
     template: "index.html",
@@ -105,7 +106,7 @@ const templates = {};
 
 function getTemplate(appName) {
   if (!templates[appName] || !IS_PRODUCTION) {
-    templates[appName] = fs.readFileSync(path.join(PUBLIC_DIR, APPS[appName].template), "utf8");
+    templates[appName] = fs.readFileSync(path.join(TEMPLATES_DIR, APPS[appName].template), "utf8");
   }
   return templates[appName];
 }

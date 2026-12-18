@@ -1,18 +1,15 @@
 /* ==========================================================
    API and page tests — run with:  npm test
-   Uses Node's built-in test runner and a throwaway database,
-   so your real data/nova.db is never touched.
+   Uses Node's built-in test runner and a throwaway in-memory
+   Postgres (PGlite), so your real database is never touched.
    ========================================================== */
 
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-
 // A fresh database in the temp folder, and a known admin password
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "nova-test-"));
-process.env.DB_PATH = path.join(TMP, "test.db");
+process.env.DATABASE_URL = "";
+process.env.POSTGRES_URL = "";
+process.env.PGLITE_DIR = "memory://";
 process.env.ADMIN_USER = "admin";
 process.env.ADMIN_PASSWORD = "test-pass-123";
 
@@ -49,8 +46,7 @@ before(async () => {
 
 after(async () => {
   await new Promise((resolve) => server.close(resolve));
-  require("../server/db").db.close(); // Windows can't delete an open database
-  fs.rmSync(TMP, { recursive: true, force: true });
+  await require("../server/db").close();
 });
 
 /* ---- Pages ---- */
@@ -67,7 +63,7 @@ test("store and admin pages load", async () => {
 });
 
 test("private files are not served", async () => {
-  for (const url of ["/server/server.js", "/package.json", "/data/nova.db", "/.env.example"]) {
+  for (const url of ["/server/server.js", "/package.json", "/server/templates/index.html", "/.env.example"]) {
     assert.equal((await fetch(BASE + url)).status, 404, url);
   }
 });

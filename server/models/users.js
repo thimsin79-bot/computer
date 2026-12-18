@@ -5,58 +5,61 @@
    ========================================================== */
 
 const crypto = require("node:crypto");
-const { db } = require("../db");
+const { promisify } = require("node:util");
+const { query } = require("../db");
+
+const scrypt = promisify(crypto.scrypt); // async: doesn't block other requests
 
 /* ---- Passwords ---- */
 
-function hashPassword(password) {
+async function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${hash}`;
+  const hash = await scrypt(password, salt, 64);
+  return `${salt}:${hash.toString("hex")}`;
 }
 
-function checkPassword(password, stored) {
+async function checkPassword(password, stored) {
   const [salt, hash] = String(stored).split(":");
   if (!salt || !hash) return false;
-  const test = crypto.scryptSync(password, salt, 64);
+  const test = await scrypt(password, salt, 64);
   const saved = Buffer.from(hash, "hex");
   return saved.length === test.length && crypto.timingSafeEqual(test, saved);
 }
 
 /* ---- Users ---- */
 
-function count() {
-  return db.prepare("SELECT COUNT(*) AS n FROM users").get().n;
+async function count() {
+  return (await query("SELECT COUNT(*)::int AS n FROM users"))[0].n;
 }
 
-function findByName(username) {
-  return db.prepare("SELECT * FROM users WHERE username = :username").get({ username });
+async function findByName(username) {
+  return (await query("SELECT * FROM users WHERE lower(username) = lower($1)", [username]))[0] || null;
 }
 
 /** Create a user, or change the password if the user exists */
-function setPassword(username, password) {
-  const hash = hashPassword(password);
-  const user = findByName(username);
+async function setPassword(username, password) {
+  const hash = await hashPassword(password);
+  const user = await findByName(username);
   if (user) {
-    db.prepare("UPDATE users SET password_hash = :hash WHERE id = :id").run({ hash, id: user.id });
-    db.prepare("DELETE FROM sessions WHERE user_id = :id").run({ id: user.id }); // log out everywhere
+    await query("UPDATE users SET password_hash = $1 WHERE id = $2", [hash, user.id]);
+    await query("DELETE FROM sessions WHERE user_id = $1", [user.id]); // log out everywhere
   } else {
-    db.prepare("INSERT INTO users (username, password_hash) VALUES (:username, :hash)").run({ username, hash });
+    await query("INSERT INTO users (username, password_hash) VALUES ($1, $2)", [username, hash]);
   }
 }
 
 /** Change a username. Returns false if the new name is taken by someone else. */
-function rename(id, username) {
-  const other = findByName(username);
+async function rename(id, username) {
+  const other = await findByName(username);
   if (other && other.id !== id) return false;
-  db.prepare("UPDATE users SET username = :username WHERE id = :id").run({ username, id });
+  await query("UPDATE users SET username = $1 WHERE id = $2", [username, id]);
   return true;
 }
 
 /** Username + password → user, or null */
-function verify(username, password) {
-  const user = findByName(username);
-  if (!user || !checkPassword(password, user.password_hash)) return null;
+async function verify(username, password) {
+  const user = await findByName(username);
+  if (!user || !(await checkPassword(password, user.password_hash))) return null;
   return { id: user.id, username: user.username };
 }
 
@@ -65,37 +68,35 @@ function verify(username, password) {
 const sha256 = (text) => crypto.createHash("sha256").update(text).digest("hex");
 
 /** Start a session; returns the token for the cookie */
-function createSession(userId, days) {
+async function createSession(userId, days) {
   const token = crypto.randomBytes(32).toString("hex");
-  db.prepare(`INSERT INTO sessions (token_hash, user_id, expires_at)
-              VALUES (:token_hash, :user_id, :expires_at)`)
-    .run({ token_hash: sha256(token), user_id: userId, expires_at: Date.now() + days * 86400000 });
+  await query("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
+    [sha256(token), userId, Date.now() + days * 86400000]);
   return token;
 }
 
 /** Token from cookie → user, or null if missing or expired */
-function getSessionUser(token) {
+async function getSessionUser(token) {
   if (!token) return null;
-  const row = db.prepare(`
+  const [row] = await query(`
     SELECT users.id, users.username, sessions.expires_at
     FROM sessions JOIN users ON users.id = sessions.user_id
-    WHERE sessions.token_hash = :token_hash
-  `).get({ token_hash: sha256(token) });
+    WHERE sessions.token_hash = $1`, [sha256(token)]);
 
   if (!row) return null;
-  if (row.expires_at < Date.now()) {
-    deleteSession(token);
+  if (Number(row.expires_at) < Date.now()) {
+    await deleteSession(token);
     return null;
   }
   return { id: row.id, username: row.username };
 }
 
-function deleteSession(token) {
-  if (token) db.prepare("DELETE FROM sessions WHERE token_hash = :t").run({ t: sha256(token) });
+async function deleteSession(token) {
+  if (token) await query("DELETE FROM sessions WHERE token_hash = $1", [sha256(token)]);
 }
 
-function deleteExpiredSessions() {
-  db.prepare("DELETE FROM sessions WHERE expires_at < :now").run({ now: Date.now() });
+async function deleteExpiredSessions() {
+  await query("DELETE FROM sessions WHERE expires_at < $1", [Date.now()]);
 }
 
-module.exports = { count, setPassword, rename, verify, createSession, getSessionUser, deleteSession, deleteExpiredSessions };
+module.exports = { count, findByName, setPassword, rename, verify, createSession, getSessionUser, deleteSession, deleteExpiredSessions };

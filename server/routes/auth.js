@@ -34,14 +34,14 @@ function recordFailure(ip) {
   failures.set(ip, f);
 }
 
-router.post("/login", (req, res) => {
+router.post("/login", async (req, res) => {
   if (tooManyTries(req.ip)) {
     return res.status(429).json({ error: "Too many tries. Wait 15 minutes and try again." });
   }
 
   const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
-  const user = username && password ? users.verify(username, password) : null;
+  const user = username && password ? await users.verify(username, password) : null;
 
   if (!user) {
     recordFailure(req.ip);
@@ -49,12 +49,12 @@ router.post("/login", (req, res) => {
   }
 
   failures.delete(req.ip);
-  setSessionCookie(res, users.createSession(user.id, SESSION_DAYS));
+  setSessionCookie(res, await users.createSession(user.id, SESSION_DAYS));
   res.json({ user });
 });
 
-router.post("/logout", (req, res) => {
-  users.deleteSession(req.sessionToken);
+router.post("/logout", async (req, res) => {
+  await users.deleteSession(req.sessionToken);
   clearSessionCookie(res);
   res.json({ ok: true });
 });
@@ -66,25 +66,25 @@ router.get("/me", (req, res) => {
 
 /* Change your own password: { current, next }
    Signs out every other session, keeps this one logged in. */
-router.put("/password", requireAdmin, (req, res) => {
+router.put("/password", requireAdmin, async (req, res) => {
   const current = String(req.body?.current || "");
   const next = String(req.body?.next || "");
   const errors = {};
 
-  if (!users.verify(req.user.username, current)) errors.current = "That isn't your current password";
+  if (!(await users.verify(req.user.username, current))) errors.current = "That isn't your current password";
   if (next.length < 8) errors.next = "Use at least 8 characters";
   else if (next.length > 200) errors.next = "Keep it under 200 characters";
   else if (next === current) errors.next = "Choose a different password";
   if (Object.keys(errors).length) return res.status(400).json({ error: "Check the form", errors });
 
-  users.setPassword(req.user.username, next);
-  setSessionCookie(res, users.createSession(req.user.id, SESSION_DAYS));
+  await users.setPassword(req.user.username, next);
+  setSessionCookie(res, await users.createSession(req.user.id, SESSION_DAYS));
   res.json({ ok: true });
 });
 
 /* Change your own username: { username, current }
    Needs your current password. You stay logged in. */
-router.put("/username", requireAdmin, (req, res) => {
+router.put("/username", requireAdmin, async (req, res) => {
   const username = String(req.body?.username || "").trim();
   const current = String(req.body?.current || "");
   const errors = {};
@@ -94,9 +94,9 @@ router.put("/username", requireAdmin, (req, res) => {
   } else if (username === req.user.username) {
     errors.username = "That is already your username";
   }
-  if (!users.verify(req.user.username, current)) errors.current = "That isn't your current password";
+  if (!(await users.verify(req.user.username, current))) errors.current = "That isn't your current password";
 
-  if (!errors.username && !errors.current && !users.rename(req.user.id, username)) {
+  if (!errors.username && !errors.current && !(await users.rename(req.user.id, username))) {
     errors.username = "Another admin already uses this name";
   }
   if (Object.keys(errors).length) return res.status(400).json({ error: "Check the form", errors });
