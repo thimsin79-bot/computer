@@ -23,6 +23,8 @@ async function createPostgres() {
     max: 5,                  // serverless: keep few connections per instance
     idleTimeoutMillis: 10000,
   });
+  // Neon closes idle connections; without this listener that would crash the server
+  pool.on("error", (err) => console.error("Postgres connection closed:", err.message));
 
   return {
     kind: "postgres",
