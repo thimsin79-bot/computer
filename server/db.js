@@ -19,7 +19,9 @@ let clientPromise = null;
 async function createPostgres() {
   const { Pool } = require("pg");
   const pool = new Pool({
-    connectionString: config.DATABASE_URL,
+    // Neon gives sslmode=require; pg already treats it as verify-full (full
+    // certificate check) and warns about it, so ask for verify-full outright.
+    connectionString: config.DATABASE_URL.replace(/sslmode=(prefer|require|verify-ca)\b/, "sslmode=verify-full"),
     max: 5,                  // serverless: keep few connections per instance
     idleTimeoutMillis: 10000,
   });
