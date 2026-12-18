@@ -1,0 +1,57 @@
+/* Hero */
+
+.hero {
+  overflow: hidden;
+  background: var(--deep);
+  color: #fff;
+}
+
+.hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 24px;
+  padding-block: clamp(28px, 5vw, 60px);
+}
+
+.hero h1 {
+  font-size: clamp(34px, 5vw, 52px);
+}
+
+.hero p {
+  max-width: 46ch;
+  color: var(--on-deep);
+  font-size: 17px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 26px;
+  color: var(--on-deep);
+  font-size: 14px;
+}
+
+.perks span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}

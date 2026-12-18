@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff2e7e"/>
+      <stop offset="1" stop-color="#7a3cff"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9eef1"/>
+      <stop offset="1" stop-color="#a9bcc5"/>
+    </linearGradient>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b4a58"/>
+      <stop offset="1" stop-color="#1b3a48"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="260" cy="314" rx="240" ry="12" fill="#000" opacity=".35"/>
+
+  <!-- monitor -->
+  <rect x="20" y="20" width="360" height="220" rx="12" fill="#1b3a48"/>
+  <rect x="32" y="32" width="336" height="190" rx="4" fill="url(#screen)"/>
+  <circle cx="300" cy="80" r="64" fill="#fff" opacity=".12"/>
+  <path d="M32 175 C110 140 190 215 368 150 L368 222 L32 222Z" fill="#06222e" opacity=".35"/>
+  <rect x="56" y="58" width="120" height="14" rx="7" fill="#fff" opacity=".85"/>
+  <rect x="56" y="82" width="80" height="10" rx="5" fill="#fff" opacity=".5"/>
+  <rect x="20" y="226" width="360" height="14" rx="5" fill="#cfdbe1"/>
+  <path d="M180 240 H220 L232 290 H168Z" fill="url(#metal)"/>
+  <rect x="130" y="288" width="140" height="12" rx="6" fill="#cfdbe1"/>
+
+  <!-- tower -->
+  <rect x="404" y="70" width="100" height="232" rx="10" fill="url(#case)"/>
+  <rect x="416" y="86" width="76" height="6" rx="3" fill="#8aa1ab"/>
+  <rect x="416" y="100" width="76" height="6" rx="3" fill="#8aa1ab"/>
+  <circle cx="454" cy="160" r="22" fill="none" stroke="#ff2e7e" stroke-width="4"/>
+  <circle cx="454" cy="230" r="22" fill="none" stroke="#6fd3ff" stroke-width="4"/>
+  <circle cx="454" cy="284" r="5" fill="#6fd3ff"/>
+
+  <!-- keyboard -->
+  <path d="M90 300 H330 L322 318 H98Z" fill="url(#metal)"/>
+</svg>

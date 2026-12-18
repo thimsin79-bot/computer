@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Admin page shell: the server fills in the placeholders in double braces (server/render.js) -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{TITLE}}</title>
+  <meta name="theme-color" content="#06222e">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+
+  {{CSS}}
+
+  <link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml">
+</head>
+<body class="admin logged-out">
+  <a class="skip-link" href="#admin-app">Skip to content</a>
+
+  <div class="admin-shell">
+
+    <!-- ===================== SIDEBAR (top bar on phones) ===================== -->
+    <aside class="admin-side" aria-label="Admin menu">
+      <a class="logo" href="/admin"><img class="logo-mark" src="/assets/images/logo.svg" width="30" height="30" alt="">Nova <span class="admin-tag">Admin</span></a>
+
+      <nav class="admin-menu">
+        <a href="/admin" data-nav="dashboard">Dashboard</a>
+        <a href="/admin/products" data-nav="products">Products</a>
+        <a href="/admin/products/new" data-nav="new">Add product</a>
+        <a href="/admin/backup" data-nav="backup">Backup</a>
+        <a href="/admin/account" data-nav="account">Account</a>
+      </nav>
+
+      <div class="side-foot">
+        <a class="store-link" href="/" target="_blank" rel="noopener">View store ↗</a>
+        <div class="who">
+          <span id="admin-name"></span>
+          <button class="logout-btn" id="logout-btn">Log out</button>
+        </div>
+      </div>
+    </aside>
+
+
+    <!-- ===================== VIEW (drawn by assets/js/admin/views/*) ===================== -->
+    <main class="admin-main" id="admin-app" tabindex="-1">
+      <p class="loading">Loading…</p>
+      <noscript><p class="loading">Please turn on JavaScript to use the admin.</p></noscript>
+    </main>
+  </div>
+
+
+  <!-- ===================== CONFIRM DIALOG ===================== -->
+  <dialog class="product-dialog confirm-dialog" id="confirm-dialog">
+    <div class="confirm-body">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-line" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  {{DATA}}
+  {{JS}}
+</body>
+</html>

@@ -1,0 +1,576 @@
+/* ==========================================================
+   Admin app — layout and views
+   1. Shell: sidebar + main
+   2. View heading, panels
+   3. Login
+   4. Dashboard
+   5. Product table
+   6. Product form
+   7. Backup, account
+   8. Dialogs, buttons
+   9. Tablet and phone
+   ========================================================== */
+
+[hidden] { display: none !important; }
+
+
+/* 1. Shell: sidebar + main ------------------------------- */
+.admin-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.admin-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  padding: 20px 14px;
+  background: var(--deep);
+  color: #cfe6ee;
+}
+
+.admin-side .logo { padding-inline: 8px; font-size: 24px; }
+
+.admin-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #164a5e;
+  color: #cfe6ee;
+  font: 600 13px/1.4 var(--font-body);
+}
+
+.admin-menu {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: #cfe6ee;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.admin-menu a:hover { background: #0c3242; color: #fff; }
+.admin-menu a.active { background: var(--pink); color: #fff; }
+
+.side-foot {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--deep-line);
+  font-size: 14px;
+}
+
+.store-link { color: #cfe6ee; }
+.store-link:hover { color: #fff; }
+
+.who {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.logout-btn {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #2b6177;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-main {
+  padding: clamp(18px, 3vw, 36px);
+  padding-bottom: 60px;
+}
+
+.admin-main:focus,
+.admin-main h1:focus { outline: none; }
+
+/* Logged out: no sidebar, login fills the screen */
+body.logged-out .admin-shell { grid-template-columns: 1fr; }
+body.logged-out .admin-side { display: none; }
+
+
+/* 2. View heading, panels -------------------------------- */
+.view-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.view-head h1 { font-size: clamp(30px, 4vw, 42px); }
+
+.view-sub {
+  margin: 6px 0 0;
+  color: var(--mute);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.panel h2 { margin-bottom: 12px; font-size: 20px; }
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+
+/* 3. Login ----------------------------------------------- */
+.login-wrap {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 80px);
+}
+
+.login-card {
+  display: grid;
+  gap: 14px;
+  width: min(400px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.login-card .logo { color: var(--ink); font-size: 24px; }
+.login-card h1 { font-size: 30px; }
+.login-card .view-sub { margin-top: -6px; }
+
+
+/* 4. Dashboard ------------------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.stat:hover { border-color: var(--ink); }
+
+.stat b {
+  display: block;
+  font: 700 32px/1.1 var(--font-head);
+}
+
+.stat span { color: var(--mute); font-size: 14px; }
+.stat.accent b { color: var(--pink); }
+
+.bars { display: grid; gap: 10px; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.bar-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.bar-fill { height: 100%; border-radius: 6px; background: var(--ink); }
+.bar-row b { text-align: right; }
+
+.mini-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.mini-list li:last-child { border-bottom: 0; }
+.mini-list a { color: inherit; text-decoration: none; font-weight: 500; }
+.mini-list a:hover { color: var(--pink); }
+.mini-list span { flex: none; color: var(--mute); }
+.mini-list .save { color: var(--pink); font-weight: 600; }
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+
+/* 5. Product table --------------------------------------- */
+.admin-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-tools input[type="search"] {
+  flex: 1 1 240px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.count { color: var(--mute); font-size: 14px; }
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.admin-table th {
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table th button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.admin-table th button::after { content: " ↕"; opacity: .4; }
+.admin-table th button[data-dir="1"]::after  { content: " ↑"; opacity: 1; }
+.admin-table th button[data-dir="-1"]::after { content: " ↓"; opacity: 1; }
+
+.admin-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table tbody tr:hover { background: color-mix(in srgb, var(--bg) 50%, transparent); }
+
+.prod-cell { display: flex; align-items: center; gap: 12px; }
+
+.thumb {
+  flex: none;
+  width: 72px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.thumb svg { display: block; width: 100%; height: auto; }
+
+.prod-cell b { display: block; font-weight: 600; }
+.prod-cell b a { color: inherit; text-decoration: none; }
+.prod-cell b a:hover { color: var(--pink); text-decoration: underline; }
+
+.cat-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.specs-cell { color: var(--mute); font-size: 14px; }
+.price-cell b { color: var(--pink); font: 700 18px/1 var(--font-head); }
+.price-cell s { display: block; color: var(--mute); font-size: 13px; }
+.col-actions { width: 1%; }
+
+.row-actions { display: flex; gap: 6px; }
+
+.row-actions a,
+.row-actions button {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.row-actions a:hover,
+.row-actions button:hover { background: var(--bg); }
+
+
+/* 6. Product form ---------------------------------------- */
+.edit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field.full { grid-column: 1 / -1; }
+
+.field input,
+.field select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px var(--font-body);
+}
+
+.field.invalid input { border-color: #c4123f; }
+
+.err {
+  margin: 0;
+  color: #c4123f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.err:empty { display: none; }
+
+.form-section {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+
+.form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.preview {
+  position: sticky;
+  top: 20px;
+}
+
+.preview-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.preview .card { pointer-events: none; }
+
+/* Save bar sticks to the bottom of the screen while you scroll the form */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.save-bar .dirty-note { margin-right: auto; color: var(--mute); font-size: 14px; }
+.save-bar .btn-delete { margin-right: auto; }
+
+
+/* 7. Backup, account ------------------------------------- */
+.panel .btn { margin: 4px 6px 0 0; }
+.panel p { color: var(--mute); margin: 0 0 10px; }
+
+.account-form {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+
+
+/* 8. Dialogs, buttons ------------------------------------ */
+.confirm-dialog { width: min(440px, 94vw); }
+.confirm-body { padding: 22px 0 0; }
+.confirm-body h2 { padding-inline: 22px; font-size: 24px; }
+.confirm-body p { padding-inline: 22px; color: var(--mute); }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.danger { color: #c4123f !important; }
+
+
+/* 9. Tablet and phone ------------------------------------ */
+@media (max-width: 1100px) {
+  .edit-layout { grid-template-columns: minmax(0, 1fr) 240px; }
+}
+
+@media (max-width: 860px) {
+  /* Sidebar becomes a top bar with a swipeable menu */
+  .admin-shell { grid-template-columns: 1fr; }
+
+  .admin-side {
+    position: sticky;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    height: auto;
+    padding: 10px max(16px, 4vw) 0;
+  }
+
+  .admin-side .logo { padding: 0; font-size: 22px; }
+
+  .side-foot {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .store-link, #admin-name { display: none; }
+
+  .admin-menu {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 4px;
+    margin-inline: calc(-1 * max(16px, 4vw));
+    padding-inline: max(16px, 4vw);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-menu::-webkit-scrollbar { display: none; }
+
+  .admin-menu a {
+    flex: none;
+    min-height: 44px;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+  }
+
+  .admin-menu a.active { background: none; border-color: var(--pink); }
+
+  .admin-main { padding: 18px max(16px, 4vw) 60px; }
+
+  .edit-layout { grid-template-columns: 1fr; }
+  .preview { position: static; max-width: 300px; order: -1; }
+}
+
+@media (max-width: 760px) {
+  /* Table becomes stacked cards */
+  .table-wrap { border: 0; background: none; overflow: visible; }
+  .admin-table thead { display: none; }
+
+  .admin-table tr {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+  }
+
+  .admin-table td { padding: 0; border: 0; }
+
+  .admin-table td[data-l]:not(:first-child)::before {
+    content: attr(data-l) ": ";
+    color: var(--mute);
+    font-size: 13px;
+  }
+
+  .price-cell s { display: inline; margin-left: 6px; }
+  .row-actions a, .row-actions button { flex: 1; justify-content: center; }
+  .admin-tools select { flex: 1 1 140px; }
+}
+
+@media (max-width: 520px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .save-bar .btn { flex: 1 1 auto; }
+  .save-bar .dirty-note, .save-bar .btn-delete { margin-right: 0; flex-basis: 100%; }
+  .stat b { font-size: 26px; }
+}

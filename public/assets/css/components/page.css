@@ -1,0 +1,60 @@
+/* Page — shared bits of the single-page store */
+
+/* Skip link: visible only when focused with the keyboard */
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--pink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.skip-link:focus { top: 12px; }
+
+#app:focus,
+#app h1:focus { outline: none; }
+
+/* Simple page heading (search, deals, not found) */
+.page {
+  padding-block: clamp(20px, 4vw, 36px) 40px;
+}
+
+.page-head {
+  margin-bottom: 8px;
+}
+
+.page-head h1,
+.not-found h1 {
+  font-size: clamp(32px, 5vw, 46px);
+}
+
+.page-sub {
+  margin: 8px 0 0;
+  color: var(--mute);
+  font-size: 17px;
+}
+
+.not-found .pd-actions { margin-top: 20px; }
+
+.loading {
+  padding: 80px 0;
+  color: var(--mute);
+  text-align: center;
+}
+
+/* Long lists: let the browser skip drawing sections that are off screen */
+.brand-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+/* Page behind the cart drawer doesn't scroll */
+body.no-scroll { overflow: hidden; }
+
+/* Footer links */
+.site-footer a { color: inherit; }
+.site-footer a:hover { color: #fff; }

@@ -1,0 +1,60 @@
+/* Layout helpers & buttons */
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: max(16px, 4vw);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--pink);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #2b6177;
+}
+
+.btn-line {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-line:hover { border-color: var(--ink); }
+
+.btn-danger {
+  background: #c4123f;
+  color: #fff;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--mute);
+}

@@ -1,0 +1,31 @@
+/* Footer */
+
+.site-footer {
+  margin-top: 40px;
+  background: var(--deep);
+  color: var(--on-deep);
+  font-size: 15px;
+}
+
+.footer-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  padding-block: 40px;
+}
+
+.site-footer h3 {
+  margin-bottom: 10px;
+  color: #fff;
+  font-size: 18px;
+}
+
+.site-footer p {
+  margin: 4px 0;
+}
+
+.footer-legal {
+  padding-block: 14px;
+  border-top: 1px solid var(--deep-line);
+  font-size: 13px;
+}

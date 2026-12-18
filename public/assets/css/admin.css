@@ -1,0 +1,10 @@
+/* ==========================================================
+   Admin stylesheet — the server joins this and every import
+   below into one admin bundle (server/render.js).
+   ========================================================== */
+
+/* Everything the store uses (cards for the live preview, buttons, toast…) */
+@import url("main.css");
+
+/* Admin layout and views */
+@import url("pages/admin.css");

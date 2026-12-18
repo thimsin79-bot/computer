@@ -1,0 +1,24 @@
+/* Theme variables */
+
+:root {
+  color-scheme: light dark;
+
+  --bg:   light-dark(#dff1f7, #06222e);
+  --card: light-dark(#ffffff, #0c3242);
+  --ink:  light-dark(#06222e, #e6f5fa);
+  --mute: light-dark(#47616c, #9fc0cc);
+  --line: light-dark(#c4dfe8, #164a5e);
+
+  --deep:      #06222e;
+  --deep-2:    #0c3242;
+  --deep-line: #164a5e;
+  --on-deep:   #b9d8e3;
+  --pink:      #ff2e7e;
+
+  --radius:    10px;
+  --font-head: "Space Grotesk", Inter, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }

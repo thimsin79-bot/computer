@@ -1,0 +1,59 @@
+/* Product dialog */
+
+.product-dialog {
+  width: min(720px, 94vw);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.product-dialog::backdrop {
+  background: #06222e99;
+}
+
+.dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 20px;
+  padding: 20px;
+}
+
+.dialog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+}
+
+.dialog-body h2 {
+  font-size: 28px;
+}
+
+.dialog-body .price {
+  margin: 10px 0;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.spec-table td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.spec-table td:first-child {
+  width: 38%;
+  padding-right: 10px;
+  color: var(--mute);
+}
+
+.dialog-body .add-btn {
+  width: 100%;
+  margin-top: 14px;
+}

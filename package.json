@@ -1,0 +1,28 @@
+{
+  "name": "nova-laptop-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Computer store with a Node + SQLite backend and an admin page",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "dev": "node --env-file-if-exists=.env --watch server/server.js",
+    "set-password": "node --env-file-if-exists=.env server/scripts/set-password.js",
+    "reset-db": "node --env-file-if-exists=.env server/scripts/reset-db.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.1.0"
+  },
+  "keywords": [
+    "express",
+    "sqlite",
+    "single-page-app",
+    "e-commerce",
+    "admin"
+  ]
+}

@@ -1,0 +1,123 @@
+/* ==========================================================
+   Product detail view — /product/CODE
+   ========================================================== */
+
+.product-main {
+  padding-block: 20px 40px;
+}
+
+/* Breadcrumb */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.crumbs a { color: var(--mute); }
+.crumbs a:hover { color: var(--ink); }
+
+/* Picture + info */
+.pd {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+}
+
+.pd-pic {
+  position: relative;
+  padding: clamp(20px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.pd-pic svg { display: block; width: 100%; height: auto; }
+
+.pd-info h1 {
+  margin-top: 4px;
+  font-size: clamp(32px, 4vw, 46px);
+}
+
+.pd-sub {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font-size: 17px;
+}
+
+.pd-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.pd-price b {
+  color: var(--pink);
+  font: 700 44px/1 var(--font-head);
+}
+
+.pd-price s {
+  color: var(--mute);
+  font-size: 20px;
+}
+
+.pd-save {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--pink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.pd-perks {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mute);
+  font-size: 15px;
+}
+
+.pd-perks li { padding: 4px 0; }
+
+.pd-perks li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+/* Specifications */
+.pd-specs {
+  max-width: 760px;
+  margin-top: 40px;
+}
+
+.pd-specs h2 {
+  margin-bottom: 12px;
+  font-size: clamp(26px, 3vw, 32px);
+}
+
+.pd-specs .spec-table { font-size: 16px; }
+.pd-specs .spec-table td { padding: 11px 0; }
+
+
+
+@media (max-width: 760px) {
+  .pd { grid-template-columns: 1fr; }
+}

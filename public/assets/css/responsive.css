@@ -1,0 +1,113 @@
+/* Responsive — large desktop → tablet → phone → small phone */
+
+/* Header icons */
+.search button,
+.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Respect iPhone notches and rounded corners */
+.wrap {
+  padding-left: max(16px, 4vw, env(safe-area-inset-left));
+  padding-right: max(16px, 4vw, env(safe-area-inset-right));
+}
+
+
+/* ---- Tablet: up to 1024px ---- */
+@media (max-width: 1024px) {
+  .hero .wrap { gap: 16px; }
+  .hero p { font-size: 16px; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+}
+
+
+/* ---- Phone and small tablet: up to 760px ---- */
+@media (max-width: 760px) {
+  .hide-mobile { display: none; }
+  .topbar { display: none; }
+
+  /* Header: logo + cart on one row, search full width below */
+  .header-bar { flex-wrap: wrap; gap: 10px; padding-block: 10px; }
+  .logo { flex: 1; font-size: 22px; }
+  .search { order: 3; flex-basis: 100%; }
+  .search button { padding: 0 14px; }
+  .cart-btn { padding: 0 12px; }
+
+  /* Category tabs share the width */
+  .cat-nav .wrap { gap: 0; }
+  .cat-nav a { flex: 1; text-align: center; }
+
+  /* Hero: text, then a smaller picture */
+  .hero .wrap { grid-template-columns: 1fr; padding-block: 24px 28px; }
+  .hero-art { max-width: 380px; margin: 0 auto; }
+  .perks { margin-top: 18px; }
+
+  /* Brand chips: one swipeable row */
+  .toolbar { flex-direction: column; align-items: stretch; padding-top: 16px; }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * max(16px, 4vw));
+    padding-inline: max(16px, 4vw);
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; }
+  .toolbar select { width: 100%; }
+
+  .section-head { flex-wrap: wrap; }
+
+  /* Pop-ups and product page stack */
+  .dialog-body,
+  .pd { grid-template-columns: 1fr; }
+  .pd-pic { max-width: 520px; }
+  .pd-price b { font-size: 38px; }
+
+  .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 28px; }
+}
+
+
+/* ---- Phone: up to 560px — two cards per row ---- */
+@media (max-width: 560px) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+  .card { padding: 10px; gap: 6px; border-radius: 12px; }
+  .card:hover { transform: none; }
+  .card-pic { padding: 10px 6px 4px; }
+  .card h3 { font-size: 15px; }
+  .specs { font-size: 13px; }
+  .specs li:last-child { display: none; }
+  .price b { font-size: 20px; }
+  .price s { font-size: 13px; }
+  .badge-off { top: 8px; left: 8px; font-size: 12px; padding: 2px 7px; }
+  .add-btn { height: 40px; font-size: 14px; }
+
+  .pd-actions .btn { flex: 1 1 100%; }
+  .cart { width: 100%; }
+}
+
+
+/* ---- Small phone: up to 360px — one card per row ---- */
+@media (max-width: 360px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .specs li:last-child { display: list-item; }
+  .footer-cols { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 30px; }
+}
+
+
+/* ---- Big screens: a little more room ---- */
+@media (min-width: 1440px) {
+  .product-grid { gap: 20px; }
+}
+
+
+/* ---- Fewer animations for people who ask for it ---- */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}

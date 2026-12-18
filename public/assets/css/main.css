@@ -1,0 +1,28 @@
+/* ==========================================================
+   Nova laptop store — main stylesheet
+   The server joins this file and every import below into one
+   bundle (server/render.js). The admin page links it directly.
+   Order matters: base → layout → components → responsive.
+   ========================================================== */
+
+/* Base: variables, reset, shared helpers */
+@import url("base/variables.css");
+@import url("base/reset.css");
+@import url("base/utilities.css");
+
+/* Layout: big page regions */
+@import url("layout/header.css");
+@import url("layout/hero.css");
+@import url("layout/footer.css");
+
+/* Components: reusable pieces */
+@import url("components/page.css");
+@import url("components/toolbar.css");
+@import url("components/product-card.css");
+@import url("components/product-detail.css");
+@import url("components/cart.css");
+@import url("components/dialog.css");
+@import url("components/toast.css");
+
+/* Breakpoints and reduced motion (keep last) */
+@import url("responsive.css");

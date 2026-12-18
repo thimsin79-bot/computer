@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Page shell: the server fills in the placeholders in double braces (server/render.js) -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="#06222e">
+
+  <!-- Fonts: connect early, show text at once (swap) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+
+  <!-- All styles in one file -->
+  {{CSS}}
+
+  <link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <!-- ===================== TOP BAR ===================== -->
+  <div class="topbar">
+    <div class="wrap">
+      <span>Free delivery in the city on orders over $300</span>
+      <span class="hide-mobile">Mon to Sat, 8:00 to 18:00 · Hotline 555-0142</span>
+    </div>
+  </div>
+
+
+  <!-- ===================== HEADER (sticky) ===================== -->
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="logo" href="/" aria-label="Nova home"><img class="logo-mark" src="/assets/images/logo.svg" width="30" height="30" alt="">Nova</a>
+
+      <form class="search" id="search-form" role="search" action="/search">
+        <input id="search" name="q" type="search" placeholder="Search laptops, desktops, CPU…" aria-label="Search the store" autocomplete="off">
+        <button type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span class="hide-mobile">Search</span>
+        </button>
+      </form>
+
+      <button class="cart-btn" id="cart-open" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.6" fill="currentColor"/><circle cx="17" cy="20" r="1.6" fill="currentColor"/></svg>
+        <span class="hide-mobile">Cart</span>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ===================== CATEGORY NAV ===================== -->
+  <nav class="cat-nav" aria-label="Categories">
+    <div class="wrap">
+      <a href="/" data-nav="laptop">Laptops</a>
+      <a href="/desktops" data-nav="desktop">Desktops</a>
+      <a href="/deals" data-nav="deals">Deals</a>
+    </div>
+  </nav>
+
+
+  <!-- ===================== VIEW (drawn by assets/js/views/*) ===================== -->
+  <main id="app" tabindex="-1">
+    <div class="wrap"><p class="loading">Loading…</p></div>
+    <noscript><div class="wrap"><p class="loading">Please turn on JavaScript to use the store.</p></div></noscript>
+  </main>
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="wrap footer-cols">
+      <div>
+        <h3>Nova</h3>
+        <p>Laptops, desktops and accessories with official warranty.</p>
+      </div>
+      <div>
+        <h3>Shop</h3>
+        <p><a href="/">Laptops</a></p>
+        <p><a href="/desktops">Desktops</a></p>
+        <p><a href="/deals">Deals</a></p>
+      </div>
+      <div>
+        <h3>Help</h3>
+        <p>Delivery</p>
+        <p>Warranty and repair</p>
+        <p>Returns</p>
+        <p><a href="/admin">Store admin</a></p>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>Hotline 555-0142</p>
+        <p>hello@nova.example</p>
+        <p>Mon to Sat, 8:00 to 18:00</p>
+      </div>
+    </div>
+    <div class="wrap footer-legal">© 2026 Nova demo store. Sample catalogue; models and prices are examples.</div>
+  </footer>
+
+
+  <!-- ===================== CART DRAWER ===================== -->
+  <div class="shade" id="shade"></div>
+
+  <aside class="cart" id="cart" aria-label="Cart" aria-hidden="true">
+    <div class="cart-head">
+      <h2>Your cart</h2>
+      <button class="icon-btn" id="cart-close" aria-label="Close cart">×</button>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="cart-foot">
+      <div class="cart-total"><span>Total</span><b id="cart-total">$0</b></div>
+      <button class="btn btn-primary" id="checkout">Checkout</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+  <!-- Product list, then all scripts in one file -->
+  {{DATA}}
+  {{JS}}
+</body>
+</html>
