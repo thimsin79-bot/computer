@@ -29,12 +29,14 @@ Other commands:
 |---|---|
 | `npm run dev` | Start and restart automatically when server files change |
 | `npm run set-password -- admin NEW_PASSWORD` | Change a password (or add another admin) |
+| `npm run db:check` | Test the database connection (Neon or local) and create the tables if missing |
 | `npm run reset-db` | Put the sample products back (admin accounts are kept) |
 | `npm test` | Run the tests (uses a throwaway database, never your real one) |
 
 Settings go in a `.env` file. Copy `.env.example` to `.env` and edit it
 (port, `DATABASE_URL`, first admin username and password).
-To use your Neon database locally too, put its connection string in `DATABASE_URL`.
+To use your Neon database locally too, put its connection string in `DATABASE_URL`
+(Neon dashboard → your project → **Connect** → copy the string), then run `npm run db:check`.
 
 ## Deploy to Vercel (with Neon Postgres)
 
