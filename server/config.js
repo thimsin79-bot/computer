@@ -7,6 +7,17 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 
+/* Postgres connection string. Vercel's Neon integration names it DATABASE_URL,
+   or e.g. STORAGE_DATABASE_URL if a prefix was chosen when connecting. */
+function findDatabaseUrl() {
+  const env = process.env;
+  const names = ["DATABASE_URL", "POSTGRES_URL",
+    ...Object.keys(env).filter((k) => /_(DATABASE_URL|POSTGRES_URL)$/.test(k)).sort()];
+  const name = names.find((k) => env[k]);
+  return { url: name ? env[name] : "", name: name || "" };
+}
+const DB = findDatabaseUrl();
+
 module.exports = {
   ROOT,
   PUBLIC_DIR: path.join(ROOT, "public"),
@@ -14,7 +25,8 @@ module.exports = {
   PORT: Number(process.env.PORT) || 3000,
 
   // Postgres (Neon). Vercel's Neon integration sets DATABASE_URL.
-  DATABASE_URL: process.env.DATABASE_URL || process.env.POSTGRES_URL || "",
+  DATABASE_URL: DB.url,
+  DATABASE_URL_NAME: DB.name, // which variable it came from (shown on /api/health)
 
   // Without DATABASE_URL: an embedded Postgres (PGlite) saved in this folder.
   // "memory://" keeps it in memory only (used by the tests).

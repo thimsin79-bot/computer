@@ -16,6 +16,7 @@ const products = require("./models/products");
 const users = require("./models/users");
 
 let ready = null;
+let step = "";  // the setup step running now (shown on /api/health if it fails)
 
 async function createTables() {
   try {
@@ -46,12 +47,22 @@ async function createFirstAdmin() {
   console.log("  change it any time on /admin/account\n");
 }
 
+async function addSampleProducts() {
+  try {
+    const seeded = await products.seedIfEmpty();
+    if (seeded) console.log(`Added ${seeded} sample products to the database.`);
+  } catch (err) {
+    if (err.code !== "23505") throw err; // another instance added them at the same moment
+  }
+}
+
 async function init() {
-  await createTables();
-  const seeded = await products.seedIfEmpty();
-  if (seeded) console.log(`Added ${seeded} sample products to the database.`);
-  await createFirstAdmin();
-  await users.deleteExpiredSessions();
+  step = "connect";        await db.query("SELECT 1");
+  step = "create tables";  await createTables();
+  step = "sample products"; await addSampleProducts();
+  step = "first admin";    await createFirstAdmin();
+  step = "old sessions";   await users.deleteExpiredSessions();
+  step = "";
 }
 
 /** Resolves when the database is ready. Runs setup only once per instance. */
@@ -59,6 +70,8 @@ function ensureReady() {
   if (!ready) {
     ready = init().catch((err) => {
       ready = null; // try again on the next request
+      err.setupStep = step;
+      console.error(`Database setup failed at "${step}":`, err);
       throw err;
     });
   }

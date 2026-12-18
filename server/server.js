@@ -51,9 +51,35 @@ app.get("/assets/build/:file", serveBundle);
 app.get(["/index.html", "/admin.html"], (req, res) => res.redirect(301, req.path === "/admin.html" ? "/admin" : "/"));
 app.use(express.static(config.PUBLIC_DIR, { index: false, maxAge: "1h" }));
 
+/* ---- Health check: is the database working? ----
+   Shows which setup step failed, never passwords or connection strings. */
+const hideSecrets = (text) => String(text)
+  .replace(/postgres(ql)?:\/\/\S+/gi, "postgres://…")
+  .replace(/[\w.-]+\.(neon\.tech|vercel-storage\.com)/gi, "…");
+
+app.get("/api/health", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const database = config.DATABASE_URL ? `postgres (from ${config.DATABASE_URL_NAME})`
+    : config.ON_VERCEL ? "not set" : "local PGlite";
+  try {
+    await ensureReady();
+    res.json({ ok: true, database, products: await products.count() });
+  } catch (err) {
+    res.status(503).json({
+      ok: false, database, failedAt: err.setupStep || "connect",
+      error: hideSecrets([err.code, err.message].filter(Boolean).join(": ")),
+    });
+  }
+});
+
 /* ---- Everything below needs the database ---- */
 app.use(async (req, res, next) => {
-  await ensureReady(); // tables, sample products, first admin (once per server)
+  try {
+    await ensureReady(); // tables, sample products, first admin (once per server)
+  } catch (err) {
+    err.databaseSetup = true;
+    throw err;
+  }
   next();
 });
 app.use(express.json({ limit: "1mb" }));
@@ -114,6 +140,9 @@ app.use((err, req, res, next) => {
     return res.status(413).json({ error: "The request is too large" });
   }
   console.error(err);
+  if (err.databaseSetup) {
+    return res.status(503).json({ error: "The database isn't ready. Open /api/health for details." });
+  }
   res.status(500).json({ error: "Something went wrong on the server" });
 });
 
