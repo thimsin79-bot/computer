@@ -6,7 +6,7 @@
 const { query, transaction } = require("../db");
 
 /** Social platforms, in the order they are shown */
-const SOCIAL_PLATFORMS = ["facebook", "instagram", "tiktok", "youtube", "telegram", "x"];
+const SOCIAL_PLATFORMS = ["facebook", "tiktok", "instagram", "telegram", "youtube", "x"];
 
 /** { facebook: "https://…", … } — only platforms with a link */
 async function getSocial() {

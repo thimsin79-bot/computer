@@ -469,6 +469,7 @@ a.stat:hover { border-color: var(--ink); }
   gap: 14px 20px;
   margin-top: 8px;
 }
+.social-badge .social-cut { fill: var(--deep); }
 .social-field > span { display: inline-flex; align-items: center; gap: 8px; }
 .social-badge {
   display: inline-grid;

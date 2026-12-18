@@ -78,34 +78,35 @@
 }
 
 
-/* ---- Social icons ---- */
-.social-row { display: flex; flex-wrap: wrap; gap: 8px; }
+/* ---- Social icons: plain white glyphs, no circles ---- */
+.social-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .social-row:empty { display: none; }
 
 .social-link {
+  --social-cut: var(--deep);           /* colour of the note in the TikTok badge */
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--deep-line);
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   color: #fff;
-  transition: background .15s, border-color .15s, transform .15s;
+  transition: color .15s, transform .15s;
 }
-.social-link:hover { background: var(--pink); border-color: var(--pink); transform: translateY(-2px); }
+.social-link svg { width: 22px; height: 22px; }
+.social-link .social-cut { fill: var(--social-cut); transition: fill .15s; }
+.social-link:hover { color: var(--pink); transform: translateY(-1px); }
 
-/* Top bar: small, no circles */
+/* Top bar: a little smaller */
 .topbar .wrap { align-items: center; }
-.topbar-right { display: flex; align-items: center; gap: 14px; }
-.topbar-social { gap: 2px; }
-.topbar-social .social-link { width: 28px; height: 28px; border: 0; color: #cfe6ee; }
-.topbar-social .social-link svg { width: 16px; height: 16px; }
-.topbar-social .social-link:hover { color: #fff; transform: none; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-social { gap: 0; }
+.topbar-social .social-link { width: 30px; height: 28px; }
+.topbar-social .social-link svg { width: 19px; height: 19px; }
 
 .footer-social { margin-top: 18px; }
-.footer-social .social-row { gap: 6px; }
-.footer-social .social-link { width: 34px; height: 34px; }
-
+.footer-social .social-row { margin-left: -7px; }
+.footer-social .social-link svg,
+.menu-drawer .social-link svg { width: 24px; height: 24px; }
 
 /* ---- ☰ button (phones only) ---- */
 .menu-btn {
@@ -190,8 +191,9 @@
 }
 .menu-chips a span { color: var(--mute); }
 
-.menu-drawer .social-link { border-color: var(--line); color: var(--ink); }
-.menu-drawer .social-link:hover { color: #fff; }
+.menu-drawer .social-link { --social-cut: var(--card); color: var(--ink); }
+.menu-drawer .social-row { margin-left: -7px; }
+.menu-drawer .social-link:hover { color: var(--pink); }
 
 
 /* ---- Phones: ☰ menu instead of dropdown and hotline ---- */
