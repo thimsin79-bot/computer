@@ -13,8 +13,13 @@ function findDatabaseUrl() {
   const env = process.env;
   const names = ["DATABASE_URL", "POSTGRES_URL",
     ...Object.keys(env).filter((k) => /_(DATABASE_URL|POSTGRES_URL)$/.test(k)).sort()];
-  const name = names.find((k) => env[k]);
-  return { url: name ? env[name] : "", name: name || "" };
+  const name = names.find((k) => env[k] && env[k].trim());
+  if (!name) return { url: "", name: "" };
+
+  // Accept the value as Neon shows it too: psql 'postgresql://…' or with quotes
+  const raw = env[name].trim();
+  const found = raw.match(/postgres(?:ql)?:\/\/[^\s'"]+/);
+  return { url: found ? found[0] : raw, name };
 }
 const DB = findDatabaseUrl();
 
